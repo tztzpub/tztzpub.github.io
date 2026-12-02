@@ -4,6 +4,6 @@
  const {origin}=await response.json();
  if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))throw Error();
  const path=new URLSearchParams(location.search).get('panel')||'/';
- location.replace(origin+(/^\/(margin-balance-monitor\/(bias|trend|microcap|etf|margin)\.html|delisting-risk-monitor\/)?$/.test(path)?path:'/'));
+ location.replace(origin+(/^\/(margin-balance-monitor\/(bias|trend|microcap|etf|margin|turnover)\.html|delisting-risk-monitor\/)?$/.test(path)?path:'/'));
 }catch{document.getElementById('state').textContent='访问入口暂不可用，请稍后刷新。'}})();
 </script></html>
