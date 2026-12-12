@@ -1,9 +1,69 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>监控看板</title><main style="max-width:440px;margin:15vh auto;padding:20px;font:15px system-ui"><h1>监控看板</h1><p id="state">正在连接访问入口…</p></main><script>
-(async()=>{try{
- const response=await fetch('/gateway.json',{cache:'no-store'});if(!response.ok)throw Error();
- const {origin}=await response.json();
- if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))throw Error();
- const path=new URLSearchParams(location.search).get('panel')||'/';
- location.replace(origin+(/^\/(margin-balance-monitor\/(bias|trend|microcap|etf|margin|turnover)\.html|delisting-risk-monitor\/)?$/.test(path)?path:'/'));
-}catch{document.getElementById('state').textContent='访问入口暂不可用，请稍后刷新。'}})();
-</script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TZTZPUB · 看板入口</title>
+<style>
+:root{color-scheme:light;--ink:#111315;--gold:#854900;--rule:#d4d9dd;--blue:#165a87}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:var(--ink);font:15px/1.65 Arial,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:800px;padding:0 24px;margin:clamp(42px,16vh,166px) auto}
+header{display:flex;align-items:center;gap:20px;border-top:3px solid;padding:17px 0;border-bottom:1px solid var(--rule)}
+strong{font:700 18px Consolas,"Liberation Mono",monospace;letter-spacing:.045em;color:var(--gold)}
+h1{font-size:14px;font-weight:500;margin:0;border-left:1px solid var(--rule);padding-left:20px}
+a{color:inherit;text-decoration:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:29px 12px 29px 0;border-bottom:1px solid var(--rule);transition:background .15s,color .15s}
+b{font-size:clamp(21px,4vw,27px);line-height:1.4}
+small{display:block;color:#4e565b;font-size:14px;margin-top:6px}
+i{font:normal 27px Arial;color:var(--blue);transition:transform .15s}
+a[href]:is(:hover,:focus-visible){background:#f4f7f9;color:var(--blue)}
+a[href]:is(:hover,:focus-visible) i{transform:translateX(4px)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+a:not([href]) i{font-size:13px;color:#596d7a}
+@media(max-width:500px){main{padding:0 19px}small{font-size:12px}a{padding:23px 4px 23px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>TZTZPUB</strong><h1>看板入口</h1></header>
+<nav aria-label="选择看板">
+<a id="origin"><span><b>监控看板</b><small>市场行情 · 风格收益 · 资金动向 · 风险监控</small></span><i aria-hidden="true">…</i></a>
+<a id="tracking"><span><b>实盘策略实时追踪</b><small>组合净值 · 超额收益 · 持仓与换仓</small></span><i aria-hidden="true">…</i></a>
+</nav>
+<p id="state" role="status"></p>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const panel = params.get('panel');
+const allowed = /^\/(margin-balance-monitor\/(bias|trend|microcap|etf|margin|turnover|barra)\.html|delisting-risk-monitor\/|im-direction\/)?$/;
+async function refresh() {
+  const state = document.querySelector('#state');
+  try {
+    const response = await fetch('/gateway.json?t=' + Date.now(), {cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw Error();
+    const addresses = await response.json();
+    for (const link of document.querySelectorAll('nav a')) {
+      const origin = addresses[link.id];
+      if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin)) {
+        link.href = origin + '/';
+        link.querySelector('i').textContent = '→';
+      } else {
+        link.removeAttribute('href');
+        link.querySelector('i').textContent = '暂不可用';
+      }
+    }
+    if (panel && allowed.test(panel) && document.querySelector('#origin').href)
+      location.replace(addresses.origin + panel);
+    if (panel === 'tracking' && document.querySelector('#tracking').href)
+      location.replace(addresses.tracking + '/');
+    state.textContent = '';
+  } catch {
+    state.textContent = '入口地址读取失败，请刷新重试。';
+  }
+}
+window.addEventListener('pageshow', refresh);
+</script>
+</body>
+</html>
