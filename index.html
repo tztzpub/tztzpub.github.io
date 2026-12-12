@@ -54,7 +54,7 @@ async function refresh() {
         link.querySelector('i').textContent = '暂不可用';
       }
     }
-    if (panel && allowed.test(panel) && document.querySelector('#origin').href)
+    if (panel && panel !== '/' && allowed.test(panel) && document.querySelector('#origin').href)
       location.replace(addresses.origin + panel);
     if (panel === 'tracking' && document.querySelector('#tracking').href)
       location.replace(addresses.tracking + '/');
