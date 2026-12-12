@@ -35,9 +35,6 @@ a:not([href]) i{font-size:13px;color:#596d7a}
 <p id="state" role="status"></p>
 </main>
 <script>
-const params = new URLSearchParams(location.search);
-const panel = params.get('panel');
-const allowed = /^\/(margin-balance-monitor\/(bias|trend|microcap|etf|margin|turnover|barra)\.html|delisting-risk-monitor\/|im-direction\/)?$/;
 async function refresh() {
   const state = document.querySelector('#state');
   try {
@@ -54,10 +51,6 @@ async function refresh() {
         link.querySelector('i').textContent = '暂不可用';
       }
     }
-    if (panel && panel !== '/' && allowed.test(panel) && document.querySelector('#origin').href)
-      location.replace(addresses.origin + panel);
-    if (panel === 'tracking' && document.querySelector('#tracking').href)
-      location.replace(addresses.tracking + '/');
     state.textContent = '';
   } catch {
     state.textContent = '入口地址读取失败，请刷新重试。';
