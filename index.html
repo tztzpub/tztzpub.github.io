@@ -31,6 +31,7 @@ a:not([href]) i{font-size:13px;color:#596d7a}
 <nav aria-label="选择看板">
 <a id="origin"><span><b>监控看板</b><small>市场行情 · 风格收益 · 资金动向 · 风险监控</small></span><i aria-hidden="true">…</i></a>
 <a id="tracking"><span><b>实盘策略实时追踪</b><small>组合净值 · 超额收益 · 持仓与换仓</small></span><i aria-hidden="true">…</i></a>
+<a id="commodity" data-key="origin" data-path="/commodity-7f/"><span><b>商品期货</b><small>44 品种多资产策略 · 实体商品 · 贵金属 · 国债期货</small></span><i aria-hidden="true">…</i></a>
 </nav>
 <p id="state" role="status"></p>
 </main>
@@ -42,9 +43,9 @@ async function refresh() {
     if (!response.ok) throw Error();
     const addresses = await response.json();
     for (const link of document.querySelectorAll('nav a')) {
-      const origin = addresses[link.id];
+      const origin = addresses[link.dataset.key || link.id];
       if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin)) {
-        link.href = origin + '/';
+        link.href = origin + (link.dataset.path || '/');
         link.querySelector('i').textContent = '→';
       } else {
         link.removeAttribute('href');
